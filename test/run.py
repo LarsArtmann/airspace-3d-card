@@ -25,7 +25,7 @@ srv = http.server.ThreadingHTTPServer(
     ("127.0.0.1", 8765), functools.partial(Q, directory=ROOT)
 )
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-tile_reqs = []
+tile_reqs: list[str] = []
 
 
 def tile(route):
@@ -163,9 +163,11 @@ with sync_playwright() as p:
     for name, size in [("pc", (1280, 760)), ("phone", (390, 760))]:
         c2 = b.new_context(viewport={"width": size[0], "height": size[1]})
         p2 = c2.new_page()
-        e2 = []
-        p2.on("console", lambda m: e2.append(m.text) if m.type == "error" else None)
-        p2.on("pageerror", lambda e: e2.append("PAGEERR " + str(e)))
+        e2: list[str] = []
+        p2.on(
+            "console", lambda m, e2=e2: e2.append(m.text) if m.type == "error" else None
+        )
+        p2.on("pageerror", lambda e, e2=e2: e2.append("PAGEERR " + str(e)))
         p2.route("**/elevation-tiles-prod/**", tile)
         p2.goto("http://127.0.0.1:8765/test/index.html?lat=-33.96&lon=18.41&wide=40")
         p2.evaluate("ready()")
