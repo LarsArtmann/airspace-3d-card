@@ -68,18 +68,31 @@ the workflow's action versions weekly.
 - Release flow: bump `package.json` version, `VERSION` in
   `src/airspace-3d-card.js` and the table in `SECURITY.md`, rebuild, commit,
   tag (`git -c tag.gpgsign=false tag vX.Y.Z`, signing config makes plain
-  `git tag` open an editor), push to the `fork` remote, then
+  `git tag` open an editor), push to `origin`, then
   `gh release create vX.Y.Z dist/airspace-3d-card.js` — the asset name must
   stay exactly `airspace-3d-card.js` (matches `hacs.json`).
-- Remotes: `origin` = upstream (Eastyuk, no push access), `fork` =
-  `LarsArtmann/airspace-3d-card` (push here). Local `main` tracks upstream;
-  the fork line is branch `fork-superb` (pushed as fork `main`).
-- Upstream contribution: branch from `origin/main`, push to `fork`,
+- Remotes (conventional fork layout, 2026-12-21): `origin` =
+  `LarsArtmann/airspace-3d-card` (the fork — push here), `upstream` =
+  Eastyuk's repo (pull-only). Local `main` IS the fork line (tracks
+  `origin/main`); there is no local upstream-mirror branch — the upstream
+  tip is the `upstream/main` remote ref
+  (`git switch --detach upstream/main` to inspect it).
+- Git Town: main branch `main`, dev-remote `origin`, the upstream PR branch
+  is typed `contribution` (pull-only, never pushed). `sync-upstream` is
+  FALSE on purpose: Git Town v24 hardcodes the upstream sync as a REBASE of
+  `main` onto `upstream/main`, which conflicts on every reformatted file
+  (proven twice on 2026-12-21; source-verified in v24.0–24.3,
+  `sync_perennial_branch.go`). Absorb upstream manually instead:
+  `git fetch upstream && git merge upstream/main` — resolve conflicts
+  preferring the fork's formatting (`-X ours` when in doubt), then push.
+  `sync-perennial-strategy` is `ff-only` so a diverged `main` fails loudly
+  instead of silently rewriting pushed SHAs.
+- Upstream contribution: branch from `upstream/main`, push to `origin`,
   `gh pr create --repo Eastyuk/airspace-3d-card`. PR #2 (terrain fetch
   timeout + texture disposal) was open as of 2026-12-20.
 - BuildFlow: covered via `.buildflow.yml`; `binary-check` is skipped because
-  of `docs/demo.gif` (see the rationale there). Run quality passes on the
-  fork line, not on `main`.
+  of `docs/demo.gif` (see the rationale there). Quality passes run on
+  `main` — which is the fork line.
 - BuildFlow writes bookkeeping to `.config/metadata.yaml` — gitignored
   narrowly (not the whole `.config/`), recreated on every run.
 - The fork pins `three` at 0.187.0 while upstream pins 0.160.0: 0.187.0 is
