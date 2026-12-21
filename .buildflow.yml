@@ -1,0 +1,7 @@
+# BuildFlow project config: non-default decisions only (fleet defaults live in BuildFlow).
+skip_steps:
+  # binary-check is detector-only and flags docs/demo.gif (4.9 MB tracked binary,
+  # *.gif pattern). Keeping it is deliberate: it is the README demo animation that
+  # HACS renders (render_readme: true), and HACS installs ship the release asset,
+  # not the repository tree.
+  - binary-check

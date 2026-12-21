@@ -1,9 +1,9 @@
 ## Why
 
-Two robustness gaps from a code review of v0.2.1 (at `baecd88`):
+Two robustness gaps from a code review of v0.2.1, at upstream commit `baecd88`:
 
 1. A terrain tile download that stalls (captive portal, laptop sleep) hangs the card forever. `loadTile` fetches with no timeout (`src/terrain.js:39`), `loadDEM` waits on `Promise.all`, and the flat-terrain fallback in `_build` only runs on rejection — the card just sits on "Loading terrain" with no error state.
-2. Every rebuild (area switch, config change) leaks three GPU textures. `dispose()` (`src/scene.js:874`) traverses geometries and materials, but the `dotTex`/`ringTex`/`haloTex` `CanvasTexture`s live on as `map:` on their materials — three.js does not dispose a material's texture with the material.
+2. Every rebuild (area switch, config change) leaks three GPU textures. The `dispose()` traversal at `src/scene.js:874` covers geometries and materials, but the three canvas textures `dotTex`, `ringTex` and `haloTex` live on as material maps — three.js does not dispose a material's texture together with the material.
 
 ## What changed
 
