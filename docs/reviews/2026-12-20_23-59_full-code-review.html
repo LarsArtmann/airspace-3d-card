@@ -1299,6 +1299,15 @@
             position visible while marking the value deliberately unused; the
             vtsls 6133 hint is gone.
           </p>
+          <p>
+            <em>Verified 2026-12-21:</em> the fix was correct, but this "hint
+            is gone" claim was shipped without proof — the stale hint kept
+            firing in tool output for hours afterwards. An LSP restart now
+            shows zero diagnostics for <code>src/scene.js</code>. The binding
+            has since become a full destructuring hole
+            (<code>lat, lon, , type</code>), so no unused symbol exists at
+            all.
+          </p>
         </div>
 
         <div class="issue issue-nice">
