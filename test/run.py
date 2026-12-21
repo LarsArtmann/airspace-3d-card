@@ -7,12 +7,20 @@ import subprocess
 import sys
 import threading
 
-from playwright.sync_api import sync_playwright
+try:
+    from playwright.sync_api import sync_playwright
+except ImportError:
+    sys.exit(
+        "playwright is not installed for this Python interpreter.\n"
+        "Install it with:       pip install playwright\n"
+        "then fetch a browser:  python3 -m playwright install chromium"
+    )
 
 ROOT = sys.argv[1]
 OUT = os.path.join(ROOT, "test", "out")
 TILES = os.path.join(ROOT, "test", "tiles")
 os.makedirs(OUT, exist_ok=True)
+os.makedirs(TILES, exist_ok=True)
 H = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
 
 
@@ -22,9 +30,10 @@ class Q(H.func):
 
 
 srv = http.server.ThreadingHTTPServer(
-    ("127.0.0.1", 8765), functools.partial(Q, directory=ROOT)
+    ("127.0.0.1", 0), functools.partial(Q, directory=ROOT)
 )
 threading.Thread(target=srv.serve_forever, daemon=True).start()
+BASE = f"http://127.0.0.1:{srv.server_address[1]}"
 tile_reqs: list[str] = []
 
 
@@ -47,7 +56,7 @@ def tile(route):
 res = {}
 with sync_playwright() as p:
     b = p.chromium.launch(
-        executable_path="/usr/bin/google-chrome",
+        executable_path=os.environ.get("CHROME_PATH", "/usr/bin/google-chrome"),
         args=[
             "--use-gl=angle",
             "--use-angle=swiftshader",
@@ -66,7 +75,7 @@ with sync_playwright() as p:
             "**/elevation-tiles-prod/**",
             (lambda r: r.fulfill(status=503)) if fail_tiles else tile,
         )
-        pg.goto("http://127.0.0.1:8765/test/index.html?" + qs)
+        pg.goto(BASE + "/test/index.html?" + qs)
         ok = pg.evaluate("ready()")
         out = {"built": ok}
         for i, js in enumerate(steps):
@@ -122,7 +131,7 @@ with sync_playwright() as p:
     pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
     pg.on("pageerror", lambda e: errs.append("PAGEERR " + str(e)))
     pg.route("**/elevation-tiles-prod/**", tile)
-    pg.goto("http://127.0.0.1:8765/test/index.html?lat=47.27&lon=11.39")
+    pg.goto(BASE + "/test/index.html?lat=47.27&lon=11.39")
     pg.evaluate("ready()")
     pg.wait_for_timeout(500)
     n1 = len(tile_reqs)
@@ -169,7 +178,7 @@ with sync_playwright() as p:
         )
         p2.on("pageerror", lambda e, e2=e2: e2.append("PAGEERR " + str(e)))
         p2.route("**/elevation-tiles-prod/**", tile)
-        p2.goto("http://127.0.0.1:8765/test/index.html?lat=-33.96&lon=18.41&wide=40")
+        p2.goto(BASE + "/test/index.html?lat=-33.96&lon=18.41&wide=40")
         p2.evaluate("ready()")
         area[name] = p2.evaluate(AR)
         p2.screenshot(
@@ -187,7 +196,7 @@ with sync_playwright() as p:
     e3 = []
     p3.on("pageerror", lambda e: e3.append("PAGEERR " + str(e)))
     p3.route("**/elevation-tiles-prod/**", tile)
-    p3.goto("http://127.0.0.1:8765/test/index.html?lat=-33.96&lon=18.41&wide=40&rot=1")
+    p3.goto(BASE + "/test/index.html?lat=-33.96&lon=18.41&wide=40&rot=1")
     p3.evaluate("ready()")
     rot = {}
     ST = "card._sc.getState().rotating"
@@ -219,9 +228,7 @@ with sync_playwright() as p:
     p4.on("console", lambda m: e4.append(m.text) if m.type == "error" else None)
     p4.on("pageerror", lambda e: e4.append("PAGEERR " + str(e)))
     p4.route("**/elevation-tiles-prod/**", tile)
-    p4.goto(
-        "http://127.0.0.1:8765/test/index.html?lat=-33.96&lon=18.41&watch=1&hl=n504x,ZZ1"
-    )
+    p4.goto(BASE + "/test/index.html?lat=-33.96&lon=18.41&watch=1&hl=n504x,ZZ1")
     p4.evaluate("ready()")
     W = p4.evaluate("""(async()=>{ const R=()=>card.shadowRoot, out={}; const fr=async()=>{card._sc.frame(); await new Promise(r=>setTimeout(r,1100)); card._sc.frame();};
       await fr(); const tk=()=>[...R().querySelectorAll('.ticker button')].map(b=>(b.classList.contains('hl')?'*':'')+b.textContent.slice(0,34));
