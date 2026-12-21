@@ -1,0 +1,1695 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <title>Full code review: airspace-3d-card</title>
+    <style>
+      /* =========================================================================
+         BAUHAUS LIGHT — Editorial template
+         Design language: form follows function. Primary colors on warm paper.
+         Zero external dependencies: system fonts, no CDN, no build step.
+         Token architecture: see references/bauhaus-tokens.md
+         ========================================================================= */
+
+      :root {
+        color-scheme: light;
+
+        /* --- Primitive palette (Bauhaus Light) --- */
+        --color-paper: #f4f4f0;
+        --color-paper-2: #ffffff;
+        --color-paper-3: #e8e8e2;
+        --color-ink: #111111;
+        --color-red: #c11f2c;
+        --color-blue: #1d3557;
+        --color-yellow: #f4d35e;
+        --color-hairline: rgba(17, 17, 17, 0.14);
+        --color-hairline-strong: rgba(17, 17, 17, 0.5);
+
+        /* --- Semantic layer (shared vocabulary with dark template) --- */
+        --surface: var(--color-paper);
+        --surface-raised: var(--color-paper-2);
+        --surface-sunken: var(--color-paper-3);
+        --text: var(--color-ink);
+        --text-muted: rgba(17, 17, 17, 0.72);
+        --text-faint: rgba(17, 17, 17, 0.62);
+        --border: var(--color-hairline);
+        --border-strong: var(--color-hairline-strong);
+        --accent: var(--color-red);
+        --problem: var(--color-red);
+        --solution: var(--color-blue);
+        --warning: var(--color-yellow);
+
+        /* --- Ink for saturated fills, and the ink the yellow needs as text or
+           as a line on paper. Every rule that fills with a status colour sets
+           its --on-* text colour in the same block. --- */
+        --warning-ink: #8a5a00;
+        --on-problem: var(--surface);
+        --on-solution: var(--surface);
+        --on-warning: var(--text);
+        --on-accent: var(--surface);
+        --on-text: var(--surface);
+
+        /* --- Code palette (same in both templates: both code grounds are dark) --- */
+        --code-keyword: #c79bf5;
+        --code-type: #67d7f2;
+        --code-string: #9ece6a;
+        --code-comment: rgba(244, 244, 240, 0.6);
+        --code-func: #82aaff;
+        --code-number: #ff9e64;
+        --code-generic: #f7768e;
+        --code-builtin: #7fe3c4;
+        --code-punct: rgba(244, 244, 240, 0.75);
+        --code-attr: #f4d35e;
+
+        /* --- Backward-compatible aliases (do not break consumer skills) --- */
+        --bg: var(--surface);
+        --bg-elevated: var(--surface-raised);
+        --bg-sunken: var(--surface-sunken);
+        --bg-card: var(--surface-raised);
+        --bg-code: var(--surface-sunken);
+        --ink: var(--text);
+        --ink-secondary: var(--text-muted);
+        --ink-muted: var(--text-faint);
+        --rose: var(--problem);
+        --rose-glow: color-mix(in srgb, var(--problem) 15%, transparent);
+        --emerald: var(--solution);
+        --emerald-glow: color-mix(in srgb, var(--solution) 15%, transparent);
+        --amber: var(--warning);
+        --amber-glow: color-mix(in srgb, var(--warning) 15%, transparent);
+        --amber-light: color-mix(in srgb, var(--warning) 22%, transparent);
+        --coral: var(--problem);
+        --coral-light: color-mix(in srgb, var(--problem) 12%, transparent);
+        --teal: var(--solution);
+        --teal-light: color-mix(in srgb, var(--solution) 12%, transparent);
+        --hairline: var(--border);
+
+        /* --- Shape --- */
+        --radius: 0px;
+        --radius-sm: 0px;
+
+        /* --- Type stacks (system only — zero external fonts) --- */
+        --font-heading:
+          ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-body:
+          ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-mono:
+          ui-monospace, "Cascadia Code", "Source Code Pro", "JetBrains Mono",
+          Menlo, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+      section[id],
+      [id] {
+        scroll-margin-top: 60px;
+      }
+
+      body {
+        background: var(--surface);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: 1rem;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      /* --- Accessibility: keyboard focus --- */
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      a:focus-visible {
+        outline-offset: -1px;
+      }
+      ::selection {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+
+      /* --- Full-bleed top bar --- */
+      .top-bar {
+        background: var(--text);
+        color: var(--on-text);
+        padding: 0.6rem 2rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      /* --- Layout: optional sticky sidebar TOC --- */
+      .layout {
+        display: flex;
+        gap: 2.5rem;
+        padding: 2rem;
+      }
+      .sidebar {
+        width: 220px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 1rem;
+        align-self: flex-start;
+        height: calc(100vh - 2rem);
+        overflow-y: auto;
+        display: none;
+      }
+      .sidebar nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .sidebar .label {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--accent);
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 2px solid var(--text);
+      }
+      .sidebar a {
+        font-size: 0.86rem;
+        color: var(--text);
+        text-decoration: none;
+        padding: 0.5rem 0.75rem;
+        border-left: 4px solid transparent;
+        font-weight: 600;
+        transition: all 0.15s ease;
+        line-height: 1.4;
+      }
+      /* scroll-target-group lets Chromium (140+) track the scrolled-to section;
+         .active is the state the enhancement script sets everywhere else. */
+      [data-nav] {
+        scroll-target-group: auto;
+      }
+      .sidebar a:is(:hover, :target-current, .active) {
+        border-left-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 8%, transparent);
+        color: var(--accent);
+      }
+      .main {
+        flex: 1;
+        min-width: 0;
+      }
+
+      /* --- Headings --- */
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: var(--font-heading);
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        color: var(--text);
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+        line-height: 1.05;
+        margin: 0 0 0.6rem;
+      }
+      h2 {
+        font-size: 1.5rem;
+        margin: 2.5rem 0 1rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 3px solid var(--text);
+        display: flex;
+        align-items: baseline;
+        gap: 0.7rem;
+      }
+      h2 .num {
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        color: var(--accent);
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      h3 {
+        font-size: 1.15rem;
+        margin: 0 0 0.4rem;
+        font-weight: 700;
+      }
+      h4 {
+        font-size: 1rem;
+        margin: 0 0 0.3rem;
+        font-weight: 700;
+      }
+      p {
+        margin: 0 0 1rem;
+      }
+
+      /* --- Prose defaults: links, lists, quotes and images in report content.
+         Navigation rules come later and win on source order. --- */
+      .main a {
+        color: var(--accent);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.2em;
+      }
+      .main a:hover {
+        text-decoration-thickness: 2px;
+      }
+      /* Links inside code sit on the near-black code ground of both templates,
+         where the accent does not carry in the light variant. */
+      .main pre a {
+        color: var(--warning);
+      }
+      .main ul,
+      .main ol {
+        margin: 0 0 1rem 1.4rem;
+      }
+      .main li {
+        margin: 0.25rem 0;
+      }
+      .main li::marker {
+        color: var(--text-muted);
+      }
+      .main blockquote {
+        margin: 1rem 0;
+        padding: 0.6rem 1rem;
+        border-left: 3px solid var(--border-strong);
+        color: var(--text-muted);
+      }
+      .main hr {
+        border: 0;
+        border-top: 2px solid var(--border-strong);
+        margin: 2rem 0;
+      }
+      .main img,
+      .main svg,
+      .main video {
+        max-width: 100%;
+        height: auto;
+      }
+      /* Measure cap: a text line past about 70 characters is hard to track.
+         Tables and code keep the full column. */
+      .main p,
+      .main li,
+      .main dd,
+      .main blockquote,
+      .main .callout {
+        max-width: 70ch;
+      }
+
+      /* --- Hero --- */
+      .hero {
+        padding: 1.5rem 0 2rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 3px solid var(--text);
+      }
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: var(--accent);
+        margin-bottom: 0.9rem;
+      }
+      .subtitle {
+        font-size: 1.1rem;
+        color: var(--text-muted);
+        max-width: 70ch;
+        margin: 0 0 1rem;
+      }
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .tag {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        padding: 0.25rem 0.6rem;
+        background: var(--surface-sunken);
+        color: var(--text);
+        border: 1px solid var(--border-strong);
+      }
+      .tag.amber {
+        background: var(--warning);
+        border-color: var(--warning);
+        color: var(--on-warning);
+      }
+      .tag.teal {
+        background: var(--solution);
+        border-color: var(--solution);
+        color: var(--on-solution);
+      }
+
+      /* Bauhaus signature: geometric shape cluster (optional) */
+      .hero-shapes {
+        position: relative;
+        height: 90px;
+        margin-bottom: 1.2rem;
+      }
+      .hero-shapes .circle {
+        position: absolute;
+        top: 0;
+        right: 180px;
+        width: 64px;
+        height: 64px;
+        background: var(--problem);
+        border-radius: 50%;
+      }
+      .hero-shapes .square {
+        position: absolute;
+        top: 26px;
+        right: 90px;
+        width: 56px;
+        height: 56px;
+        background: var(--solution);
+      }
+      .hero-shapes .tri {
+        position: absolute;
+        top: 8px;
+        right: 0;
+        width: 0;
+        height: 0;
+        border-left: 32px solid transparent;
+        border-right: 32px solid transparent;
+        border-bottom: 56px solid var(--warning);
+      }
+      .hero-shapes .bar {
+        position: absolute;
+        bottom: 0;
+        right: 230px;
+        width: 100px;
+        height: 14px;
+        background: var(--text);
+      }
+
+      /* --- Scorecard / stat cards --- */
+      .scorecard,
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 0;
+        margin: 1.5rem 0 2rem;
+        border: 3px solid var(--text);
+      }
+      .score-card,
+      .stat-card {
+        padding: 1.3rem 1rem;
+        text-align: center;
+        border-right: 3px solid var(--text);
+        background: var(--surface-raised);
+      }
+      .score-card:last-child,
+      .stat-card:last-child {
+        border-right: none;
+      }
+
+      .score,
+      .stat-value {
+        font-family: var(--font-heading);
+        font-size: 2.6rem;
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: -0.04em;
+      }
+      .score-card .label,
+      .stat-label {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        margin-top: 0.5rem;
+      }
+      /* Semantic state classes — no nth-child decoration, no !important */
+      .score-good,
+      .stat-good {
+        background: var(--solution);
+        color: var(--on-solution);
+      }
+      .score-warn,
+      .stat-warn {
+        background: var(--warning);
+        color: var(--on-warning);
+      }
+      .score-bad,
+      .stat-bad {
+        background: var(--problem);
+        color: var(--on-problem);
+      }
+
+      /* --- General cards --- */
+      .card {
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+        padding: 1.2rem 1.4rem;
+        margin-bottom: 1rem;
+        border-left: 8px solid var(--border-strong);
+      }
+      .card-problem {
+        border-left-color: var(--problem);
+      }
+      .card-solution {
+        border-left-color: var(--solution);
+      }
+      .card-warning {
+        border-left-color: var(--warning-ink);
+      }
+
+      /* --- Issue cards --- */
+      .issue {
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+        padding: 1.2rem 1.4rem;
+        margin-bottom: 1rem;
+        border-left: 8px solid var(--border-strong);
+      }
+      .issue-critical {
+        border-left-color: var(--problem);
+      }
+      .issue-important {
+        border-left-color: var(--warning-ink);
+      }
+      .issue-nice {
+        border-left-color: var(--solution);
+      }
+      .issue h3 {
+        margin-bottom: 0.3rem;
+      }
+      .issue .where {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--text-faint);
+        margin: 0.2rem 0 0.6rem;
+      }
+      .issue p:last-child {
+        margin-bottom: 0;
+      }
+
+      /* --- Severity badges --- */
+      .severity {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 0.22rem 0.6rem;
+        margin-bottom: 0.6rem;
+      }
+      .severity-critical {
+        background: var(--problem);
+        color: var(--on-problem);
+      }
+      .severity-important {
+        background: var(--warning);
+        color: var(--on-warning);
+      }
+      .severity-nice {
+        background: var(--solution);
+        color: var(--on-solution);
+      }
+
+      /* --- Inline badges --- */
+      .badge {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 0.2rem 0.55rem;
+        border: 1px solid var(--text);
+        color: var(--text);
+      }
+      .badge-critical {
+        background: var(--problem);
+        color: var(--on-problem);
+      }
+      .badge-high {
+        background: var(--warning);
+        color: var(--on-warning);
+      }
+      .badge-medium {
+        background: var(--surface-sunken);
+      }
+      .badge-low {
+        background: var(--surface-raised);
+        color: var(--text-muted);
+      }
+      .badge-fixed {
+        background: var(--solution);
+        color: var(--on-solution);
+      }
+
+      /* --- Callouts --- */
+      .callout {
+        margin: 0.8rem 0 0;
+        padding: 0.8rem 1rem;
+        border: 1px solid var(--border-strong);
+        border-left: 4px solid var(--border-strong);
+        background: var(--surface-sunken);
+        font-size: 0.92rem;
+      }
+      .callout strong {
+        display: inline-block;
+        margin-right: 0.4rem;
+      }
+      .callout-teal,
+      .callout-solution {
+        border-left-color: var(--solution);
+        background: color-mix(
+          in srgb,
+          var(--solution) 10%,
+          var(--surface-raised)
+        );
+      }
+      .callout-amber,
+      .callout-warning {
+        border-left-color: var(--warning-ink);
+        background: color-mix(
+          in srgb,
+          var(--warning) 18%,
+          var(--surface-raised)
+        );
+      }
+
+      /* --- Strengths --- */
+      .strengths {
+        display: grid;
+        gap: 0.5rem;
+        margin: 1rem 0 1.5rem;
+      }
+      .strength {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.9rem;
+        padding: 0.75rem 0;
+        border-bottom: 2px solid var(--border);
+      }
+      .strength .check {
+        font-family: var(--font-mono);
+        font-weight: 900;
+        color: var(--solution);
+        font-size: 1.3rem;
+        line-height: 1.3;
+      }
+      .strength .text strong {
+        display: block;
+        margin-bottom: 0.15rem;
+      }
+      .strength .text span {
+        color: var(--text-muted);
+        font-size: 0.92rem;
+      }
+
+      /* --- Tables --- */
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0 1.5rem;
+        font-size: 0.92rem;
+        border: 2px solid var(--text);
+      }
+      th {
+        text-align: left;
+        padding: 0.6rem 0.9rem;
+        background: var(--text);
+        color: var(--on-text);
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        border-right: 1px solid var(--border-strong);
+      }
+      th:last-child {
+        border-right: none;
+      }
+      td {
+        padding: 0.6rem 0.9rem;
+        border-top: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+      }
+      td:last-child {
+        border-right: none;
+      }
+      tr:nth-child(even) td {
+        background: var(--surface-sunken);
+      }
+      table.compare td.yes {
+        color: var(--solution);
+        font-weight: 700;
+      }
+      table.compare td.no {
+        color: var(--problem);
+        font-weight: 700;
+      }
+
+      /* --- Code blocks + syntax highlighting --- */
+      pre {
+        background: var(--text);
+        color: var(--on-text);
+        padding: 1rem 1.2rem;
+        margin: 1rem 0;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        line-height: 1.65;
+        overflow-x: auto;
+        border: 2px solid var(--text);
+      }
+      code {
+        font-family: var(--font-mono);
+      }
+      p code,
+      li code,
+      td code {
+        font-size: 0.88em;
+        background: var(--surface-sunken);
+        padding: 0.1rem 0.35rem;
+      }
+      .tok-keyword {
+        color: var(--code-keyword);
+      }
+      .tok-type {
+        color: var(--code-type);
+      }
+      .tok-string {
+        color: var(--code-string);
+      }
+      .tok-comment {
+        color: var(--code-comment);
+        font-style: italic;
+      }
+      .tok-func {
+        color: var(--code-func);
+      }
+      .tok-number {
+        color: var(--code-number);
+      }
+      .tok-generic {
+        color: var(--code-generic);
+      }
+      .tok-builtin {
+        color: var(--code-builtin);
+      }
+      .tok-punct {
+        color: var(--code-punct);
+      }
+      .tok-attr {
+        color: var(--code-attr);
+      }
+
+      /* --- Dependency tree / ASCII diagrams --- */
+      .dep-tree {
+        background: var(--surface-sunken);
+        border: 2px solid var(--text);
+        padding: 1rem 1.2rem;
+        margin: 1rem 0;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        line-height: 1.7;
+        white-space: pre;
+        overflow-x: auto;
+      }
+      .dep-tree .root {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .dep-tree .ok {
+        color: var(--solution);
+      }
+      .dep-tree .unwanted {
+        color: var(--problem);
+      }
+
+      /* --- Inline node-and-arrow diagrams --- */
+      .diagram {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1rem;
+        margin: 1rem 0;
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+      }
+      .node {
+        display: inline-block;
+        padding: 0.4rem 0.75rem;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        font-weight: 700;
+        background: var(--surface-sunken);
+        border: 1px solid var(--text);
+      }
+      .node-core {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+      .node-problem {
+        background: var(--problem);
+        color: var(--on-problem);
+      }
+      .node-good {
+        background: var(--solution);
+        color: var(--on-solution);
+      }
+      .arrow {
+        color: var(--text-faint);
+        font-family: var(--font-mono);
+      }
+
+      /* --- Grids --- */
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin: 1rem 0;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin: 1rem 0;
+      }
+
+      /* --- Inline TOC --- */
+      .toc {
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+        border-left: 6px solid var(--accent);
+        padding: 1rem 1.3rem;
+        margin: 1rem 0 1.5rem;
+      }
+      .toc-title {
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+      }
+      .toc ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .toc li {
+        margin: 0.25rem 0;
+      }
+      .toc a {
+        color: var(--text);
+        text-decoration: none;
+        font-size: 0.92rem;
+        font-weight: 600;
+      }
+      .toc a:hover {
+        color: var(--accent);
+      }
+
+      /* --- Migration / numbered steps --- */
+      .migration-step {
+        display: grid;
+        grid-template-columns: 56px 1fr;
+        gap: 1rem;
+        margin: 1rem 0;
+        padding: 1.1rem;
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+        border-left: 6px solid var(--accent);
+      }
+      .migration-num {
+        font-family: var(--font-mono);
+        font-weight: 900;
+        font-size: 1.8rem;
+        color: var(--accent);
+        line-height: 1;
+      }
+      .migration-content :is(h3, h4) {
+        margin-bottom: 0.2rem;
+      }
+      .migration-content p {
+        margin-bottom: 0;
+        color: var(--text-muted);
+        font-size: 0.94rem;
+      }
+
+      /* --- Before/After comparison --- */
+      .compare-header {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin: 1rem 0 0.5rem;
+      }
+      .compare-before,
+      .compare-after {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        padding: 0.4rem 0.7rem;
+      }
+      .compare-before {
+        background: var(--problem);
+        color: var(--on-problem);
+      }
+      .compare-after {
+        background: var(--solution);
+        color: var(--on-solution);
+      }
+      .compare-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+      .compare-row pre {
+        margin: 0;
+      }
+
+      /* --- Footer --- */
+      .footer {
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 3px solid var(--text);
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        font-family: var(--font-mono);
+      }
+
+      /* --- Responsive (screen only: print keeps the base layout) --- */
+      @media screen and (min-width: 1024px) {
+        .sidebar {
+          display: block;
+        }
+      }
+      @media screen and (max-width: 768px) {
+        .layout {
+          flex-direction: column;
+          padding: 1rem;
+        }
+        .top-bar {
+          padding: 0.6rem 1rem;
+          flex-wrap: wrap;
+          gap: 0.3rem;
+        }
+        .grid-2,
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+        .compare-header,
+        .compare-row {
+          grid-template-columns: 1fr;
+        }
+        .scorecard,
+        .stat-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .score-card:nth-child(2),
+        .stat-card:nth-child(2) {
+          border-right: none;
+        }
+        .score-card:nth-child(1),
+        .stat-card:nth-child(1),
+        .score-card:nth-child(2),
+        .stat-card:nth-child(2) {
+          border-bottom: 3px solid var(--text);
+        }
+        .migration-step {
+          grid-template-columns: 1fr;
+        }
+        .hero-shapes {
+          display: none;
+        }
+      }
+
+      /* --- Print: both variants print as one light report without chrome.
+         Fills are not printed, so every inverted element flips via --on-*. --- */
+      @media print {
+        :root {
+          color-scheme: light;
+          --surface: #ffffff;
+          --surface-raised: #ffffff;
+          --surface-sunken: #f4f4f0;
+          --text: #111111;
+          --text-muted: #333333;
+          --text-faint: #555555;
+          --border: #cccccc;
+          --border-strong: #111111;
+          --accent: #c11f2c;
+          --problem: #c11f2c;
+          --solution: #1d3557;
+          --warning: #8a5a00;
+          --warning-ink: #8a5a00;
+          /* Fills are dropped below, so each fill ink becomes a text colour on
+             white. */
+          --on-problem: var(--problem);
+          --on-solution: var(--solution);
+          --on-warning: var(--warning-ink);
+          --on-accent: var(--accent);
+          --on-text: var(--text);
+          --code-keyword: var(--text);
+          --code-type: var(--text);
+          --code-string: var(--text);
+          --code-comment: #555555;
+          --code-func: var(--text);
+          --code-number: var(--text);
+          --code-generic: var(--text);
+          --code-builtin: var(--text);
+          --code-punct: #333333;
+          --code-attr: var(--text);
+        }
+        .top-bar,
+        .sidebar,
+        .hero-shapes {
+          display: none !important;
+        }
+        /* A reader may force background graphics; dropping the fills here keeps
+           every --on-* ink readable either way. */
+        .hero-badge,
+        .severity,
+        .severity-critical,
+        .severity-important,
+        .severity-nice,
+        .badge-critical,
+        .badge-high,
+        .badge-fixed,
+        .tag.amber,
+        .tag.teal,
+        .node-core,
+        .node-problem,
+        .node-good,
+        .compare-before,
+        .compare-after,
+        .score-good,
+        .score-warn,
+        .score-bad,
+        .stat-good,
+        .stat-warn,
+        .stat-bad,
+        th,
+        pre {
+          background: transparent;
+        }
+        .layout {
+          display: block;
+          padding: 0;
+        }
+        .main a {
+          color: var(--text);
+        }
+        .main a[href^="http"]::after {
+          content: " (" attr(href) ")";
+          font-size: 0.85em;
+          color: var(--text-muted);
+          overflow-wrap: anywhere;
+        }
+        pre,
+        .dep-tree {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+        }
+        .table-wrap {
+          overflow: visible;
+        }
+        .badge,
+        .severity,
+        .tag,
+        .node,
+        .compare-before,
+        .compare-after,
+        .hero-badge {
+          border: 1px solid var(--text);
+        }
+        .card,
+        .issue,
+        .callout,
+        .stat-card,
+        .score-card,
+        .migration-step,
+        .strength,
+        tr,
+        pre {
+          break-inside: avoid;
+        }
+        h1,
+        h2,
+        h3,
+        h4 {
+          break-after: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Full-bleed top bar (optional — remove for quieter reports). A <header>
+         here is the page's banner landmark, so its text sits inside a landmark. -->
+    <header class="top-bar">
+      <span>FULL CODE REVIEW</span>
+      <span>2026-12-20</span>
+      <span>airspace-3d-card fork &middot; every file visited</span>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" data-nav>
+        <nav aria-label="Sections">
+          <div class="label">Contents</div>
+          <a href="#summary">Summary</a>
+          <a href="#strengths">Strengths</a>
+          <a href="#fixed">Fixed on the spot</a>
+          <a href="#findings">All findings</a>
+          <a href="#files">File-by-file notes</a>
+          <a href="#verified">Verified claims</a>
+          <a href="#context">Review conditions</a>
+          <a href="#next">What's next</a>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <header class="hero">
+          <div class="hero-shapes" aria-hidden="true">
+            <div class="bar"></div>
+            <div class="circle"></div>
+            <div class="square"></div>
+            <div class="tri"></div>
+          </div>
+          <div class="eyebrow">FULL CODE REVIEW &middot; 2026-12-20</div>
+          <h1>Airspace 3D Card</h1>
+          <p class="subtitle">
+            Every code and test file of the Home Assistant airspace card was
+            read and judged as a working session, not scored from a distance:
+            data flow, runtime type safety, duplication, and the browser
+            lifecycle of a card that rebuilds itself.
+          </p>
+          <div class="meta">
+            <span class="tag amber">Scope: src, test, configs, README</span>
+            <span class="tag">Version: 0.2.1 (fork, dirty tree)</span>
+            <span class="tag teal">Verdict: healthy, no blockers</span>
+          </div>
+        </header>
+
+        <section id="scorecard" class="scorecard" tabindex="-1">
+          <div class="score-card">
+            <div class="score">10</div>
+            <div class="label">Files reviewed</div>
+          </div>
+          <div class="score-card">
+            <div class="score">3,239</div>
+            <div class="label">Code + test lines</div>
+          </div>
+          <div class="score-card score-warn">
+            <div class="score">13</div>
+            <div class="label">Findings</div>
+          </div>
+          <div class="score-card score-good">
+            <div class="score">4</div>
+            <div class="label">Fixed on the spot</div>
+          </div>
+          <div class="score-card">
+            <div class="score">9</div>
+            <div class="label">Ticketed (TODO_LIST)</div>
+          </div>
+          <div class="score-card score-good">
+            <div class="score">0</div>
+            <div class="label">Blockers</div>
+          </div>
+        </section>
+
+        <h2 id="summary" tabindex="-1"><span class="num" aria-hidden="true">01</span>Summary</h2>
+        <p>
+          This is a well-run single-purpose codebase: one scene module carries
+          the 3D and ATC rendering, one module the card lifecycle, one module
+          terrain acquisition, and a Playwright harness exercises the real
+          bundle end to end. The architect checklist came back clean on the
+          questions that matter most for a Lovelace card: flight data from the
+          integration never reaches the DOM unescaped, every async rebuild is
+          guarded by a generation counter, and the WebGL resources are
+          disposed on teardown.
+        </p>
+        <p>
+          Two runtime robustness bugs were found and fixed during the review:
+          a hung terrain download could block the card forever, and the
+          area-switch rebuild leaked three GPU textures per rebuild. Neither
+          is user-visible today, but both compound; they are fixed in the
+          working tree and rebuilt into <code>dist/</code>. The remaining nine
+          findings are smaller: a11y gaps, a silent capacity cap, one small
+          duplication, and performance nits. All are ticketed in
+          <code>TODO_LIST.md</code> so the snapshot does not become a graveyard.
+        </p>
+        <div class="callout callout-teal">
+          <strong>Verdict</strong>
+          Ship-quality for its scope. Fix the two robustness bugs (done in
+          this review), keep the harness runnable on machines other than the
+          author's, and the card is in good shape for a 0.3.0.
+        </div>
+
+        <h2 id="strengths" tabindex="-1"><span class="num" aria-hidden="true">02</span>Strengths</h2>
+        <div class="strengths">
+          <div class="strength">
+            <div class="check" aria-hidden="true">+</div>
+            <div class="text">
+              <strong>Escaping discipline holds everywhere it matters</strong>
+              <span>Every <code>innerHTML</code> site that interpolates flight
+              data (ticker, data card, watch list, ATC data blocks) passes the
+              value through <code>esc()</code> first, and the photo URL is
+              escaped before it lands in an <code>img src</code>. Checked each
+              of the seven interpolation sites individually.</span>
+            </div>
+          </div>
+          <div class="strength">
+            <div class="check" aria-hidden="true">+</div>
+            <div class="text">
+              <strong>Async rebuild races are guarded by generation counters</strong>
+              <span><code>_gen</code> increments on every teardown and is
+              compared after each <code>await</code> in <code>_build()</code>,
+              so a stale terrain download or a torn-down scene can never
+              attach to a newer element. This is the pattern most HA cards
+              get wrong.</span>
+            </div>
+          </div>
+          <div class="strength">
+            <div class="check" aria-hidden="true">+</div>
+            <div class="text">
+              <strong>The terrain DEM is a typed array with a validated cache</strong>
+              <span><code>Int16Array</code> is the right domain type for
+              metre-heights (Everest fits, Dead Sea fits), and the IndexedDB
+              read validates the stored byte length
+              (<code>hit.byteLength === n * n * 2</code>) before trusting it,
+              so a truncated cache entry falls through to a refetch instead
+              of rendering garbage.</span>
+            </div>
+          </div>
+          <div class="strength">
+            <div class="check" aria-hidden="true">+</div>
+            <div class="text">
+              <strong>State survives the area switch by design</strong>
+              <span><code>getState()</code>/<code>_keep</code> carries view
+              mode, vertical scale, terrain style, selection and rotation
+              across rebuilds, and the harness asserts each of those survives
+              (<code>rot["after_switch_still_on"]</code>,
+              <code>out.kept</code> in the area scenario).</span>
+            </div>
+          </div>
+          <div class="strength">
+            <div class="check" aria-hidden="true">+</div>
+            <div class="text">
+              <strong>The test harness tests the shipped bundle, not the sources</strong>
+              <span><code>test/index.html</code> loads
+              <code>/dist/airspace-3d-card.js</code> and drives the real
+              custom element through lifecycle, cache, area, rotation, watch
+              and location-error scenarios, with page errors collected per
+              scenario. This is integration testing at the right seam.</span>
+            </div>
+          </div>
+          <div class="strength">
+            <div class="check" aria-hidden="true">+</div>
+            <div class="text">
+              <strong>Watch-list matching normalizes both sides identically</strong>
+              <span>Config <code>highlight</code> entries and incoming flight
+              fields run through the same <code>NORM()</code> (uppercase,
+              strip non-alphanumerics), so <code>N-504X</code>,
+              <code>n504x</code> and <code>N504X</code> are one key, and the
+              lookup is a Set hit rather than a per-flight scan.</span>
+            </div>
+          </div>
+        </div>
+
+        <h2 id="fixed" tabindex="-1"><span class="num" aria-hidden="true">03</span>Fixed on the spot</h2>
+        <p>
+          All four fixes are in the working tree; the bundle in
+          <code>dist/</code> was rebuilt afterwards and greps confirm both
+          code fixes are inside it.
+        </p>
+
+        <div class="issue issue-important">
+          <span class="severity severity-important">Fixed</span>
+          <h3>A hung tile download blocked the card forever</h3>
+          <div class="where">src/terrain.js:58-65</div>
+          <p>
+            <code>loadTile()</code> fetched each terrain tile with no timeout.
+            A stalled connection (captive portal, suspended tab) left
+            <code>Promise.all</code> pending indefinitely and the card stuck
+            on "Loading terrain" with no error state and no flat-terrain
+            fallback, because the fallback only triggers on rejection.
+          </p>
+          <p>
+            Fixed by passing <code>signal: AbortSignal.timeout(30000)</code>
+            to the fetch. A timeout now rejects like an HTTP error, and the
+            existing catch in <code>_build()</code> renders flat terrain with
+            the red status line, exactly as the failure path was designed to.
+            Supported in every evergreen browser.
+          </p>
+        </div>
+
+        <div class="issue issue-important">
+          <span class="severity severity-important">Fixed</span>
+          <h3>Area-switch rebuilds leaked GPU textures</h3>
+          <div class="where">src/scene.js:2174-2186</div>
+          <p>
+            <code>dispose()</code> traversed the scene disposing geometries
+            and materials, but the three <code>CanvasTexture</code>s
+            (aircraft dot, selection ring, watch halo) are referenced by
+            materials and were never disposed. Every area switch or config
+            change tears down and rebuilds the scene, so long-lived
+            dashboards accumulated dead GPU textures across rebuilds.
+          </p>
+          <p>
+            Fixed by also disposing <code>x.material?.map</code> in the same
+            traversal. Double-dispose is a no-op in three.js, and each texture
+            has exactly one owning material, so the change is safe by
+            construction.
+          </p>
+        </div>
+
+        <div class="issue issue-nice">
+          <span class="severity severity-nice">Fixed</span>
+          <h3>Dead binding flagged by the language server</h3>
+          <div class="where">src/scene.js:1259</div>
+          <p>
+            The airport-tile row destructured an <code>elev</code> field that
+            nothing read (the ATC view draws airports flat and never uses
+            elevation). Renamed to <code>_elev</code> to keep the tile format
+            position visible while marking the value deliberately unused; the
+            vtsls 6133 hint is gone.
+          </p>
+        </div>
+
+        <div class="issue issue-nice">
+          <span class="severity severity-nice">Fixed</span>
+          <h3>Security policy named the wrong current version</h3>
+          <div class="where">SECURITY.md:7</div>
+          <p>
+            The supported-versions table said <code>v0.2.0 ✅ Current</code>
+            while <code>package.json</code> and the card banner are at 0.2.1.
+            A report against "the current version" would have pointed at the
+            wrong release. Updated to v0.2.1.
+          </p>
+        </div>
+
+        <h2 id="findings" tabindex="-1"><span class="num" aria-hidden="true">04</span>All findings</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Severity</th>
+                <th scope="col">File</th>
+                <th scope="col">Finding</th>
+                <th scope="col">Fix</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td><span class="badge badge-high">Important</span></td>
+                <td>src/terrain.js:59</td>
+                <td>No timeout on tile fetch; a stalled download blocked the card forever</td>
+                <td>AbortSignal.timeout(30000) on the fetch</td>
+                <td><span class="badge badge-fixed">Fixed</span></td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td><span class="badge badge-high">Important</span></td>
+                <td>src/scene.js:2179</td>
+                <td>dispose() leaked the three canvas textures on every rebuild</td>
+                <td>dispose material maps in the same traversal</td>
+                <td><span class="badge badge-fixed">Fixed</span></td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td><span class="badge badge-medium">Minor</span></td>
+                <td>src/scene.js:1259</td>
+                <td>Unused <code>elev</code> binding (vtsls 6133)</td>
+                <td>renamed to <code>_elev</code></td>
+                <td><span class="badge badge-fixed">Fixed</span></td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td><span class="badge badge-medium">Minor</span></td>
+                <td>SECURITY.md:7</td>
+                <td>Supported version drift: v0.2.0 listed, 0.2.1 shipped</td>
+                <td>table updated to v0.2.1</td>
+                <td><span class="badge badge-fixed">Fixed</span></td>
+              </tr>
+              <tr>
+                <td>5</td>
+                <td><span class="badge badge-high">Important</span></td>
+                <td>test/run.py:10,50</td>
+                <td>Harness hardcodes <code>/usr/bin/google-chrome</code> and needs playwright; neither exists on this machine, so the suite cannot run here</td>
+                <td>env-overridable browser path, clear missing-dependency error</td>
+                <td><span class="badge badge-low">Open, TODO 1</span></td>
+              </tr>
+              <tr>
+                <td>6</td>
+                <td><span class="badge badge-medium">Minor</span></td>
+                <td>src/scene.js:1357</td>
+                <td>Escape closes the help overlay but not the Traffic panel (a <code>role="dialog"</code>)</td>
+                <td>wire Escape like openHelp already does</td>
+                <td><span class="badge badge-low">Open, TODO 2</span></td>
+              </tr>
+              <tr>
+                <td>7</td>
+                <td><span class="badge badge-medium">Minor</span></td>
+                <td>src/terrain.js:149</td>
+                <td>DEM cache grows without eviction across locations and area sizes</td>
+                <td>size cap or per-location cleanup</td>
+                <td><span class="badge badge-low">Open, TODO 3</span></td>
+              </tr>
+              <tr>
+                <td>8</td>
+                <td><span class="badge badge-medium">Minor</span></td>
+                <td>src/scene.js:1658</td>
+                <td>A <code>Vector3</code> plus array literals are allocated per aircraft per frame; GC churn on busy scopes</td>
+                <td>pool the per-frame vectors</td>
+                <td><span class="badge badge-low">Open, TODO 4</span></td>
+              </tr>
+              <tr>
+                <td>9</td>
+                <td><span class="badge badge-medium">Minor</span></td>
+                <td>src/scene.js:611,1837</td>
+                <td>Aircraft beyond MAXA=400 are silently not drawn while the summary counts all traffic</td>
+                <td>surface the cap in the status line</td>
+                <td><span class="badge badge-low">Open, TODO 5</span></td>
+              </tr>
+              <tr>
+                <td>10</td>
+                <td><span class="badge badge-medium">Minor</span></td>
+                <td>src/scene.js:46, src/airspace-3d-card.js:7</td>
+                <td>Split brain: <code>UNIT</code> (mi/km/nm in metres) defined identically in both modules</td>
+                <td>one shared definition, exported</td>
+                <td><span class="badge badge-low">Open, TODO 6</span></td>
+              </tr>
+              <tr>
+                <td>11</td>
+                <td><span class="badge badge-low">Nit</span></td>
+                <td>src/airspace-3d-card.js:39</td>
+                <td><code>radius_wide_km: "0"</code> (string) parses as 40, not as "hide the switch"</td>
+                <td>accept the string form of 0</td>
+                <td><span class="badge badge-low">Open, TODO 7</span></td>
+              </tr>
+              <tr>
+                <td>12</td>
+                <td><span class="badge badge-low">Nit</span></td>
+                <td>package.json</td>
+                <td><code>esbuild ^0.24.0</code>: caret on a 0.x major blocks minor updates</td>
+                <td>bump deliberately when wanted</td>
+                <td><span class="badge badge-low">Open, TODO 8</span></td>
+              </tr>
+              <tr>
+                <td>13</td>
+                <td><span class="badge badge-medium">Minor</span></td>
+                <td>src/scene.js:1239</td>
+                <td>Airport tiles are refetched on every rebuild (area switch, config change); terrain caches, airports do not</td>
+                <td>cache airport tiles like the DEM</td>
+                <td><span class="badge badge-low">Open, TODO 9</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="files" tabindex="-1"><span class="num" aria-hidden="true">05</span>File-by-file notes</h2>
+        <h3>src/scene.js (2,197 lines) — the whole visual product</h3>
+        <p>
+          Large but coherent: terrain construction, traffic state, the frame
+          loop, the ATC canvas and the help overlay each have a marked
+          section, and the module exports only what the card needs
+          (<code>createScene</code>, <code>setNumberFormat</code>,
+          <code>HTML</code>, <code>CSS</code>). It is over the house limit of
+          350 lines by an order of magnitude, but splitting it for the number
+          alone would cut the one file where the ATC view, the 3D labels and
+          the selection state share mutable closure state. If it ever splits,
+          the natural seam is <code>drawAtc</code>/<code>drawAtcBg</code> plus
+          the airport cache (everything 2D) moving out with <code>T</code>,
+          <code>APTS</code> and <code>NAVS</code>.
+        </p>
+        <p>
+          Runtime type safety is handled at the boundaries where it matters:
+          <code>upsert()</code> rejects flights with non-finite coordinates,
+          <code>+f.altitude || 0</code> style coercions funnel every sensor
+          field through one path, and the Marching Squares cell walker clamps
+          interpolated positions. The piecewise <code>airY()</code> stretch
+          (perpendicular band above the highest land, true scale above it) is
+          continuous by construction and matches its commit message.
+        </p>
+        <h3>src/airspace-3d-card.js (497 lines) — lifecycle done right</h3>
+        <p>
+          The card guards every await, debounces teardown with a 3-second
+          grace reconnect, gates the RAF loop on visibility and document
+          hidden state, and diffs configs before rebuilding. Two nits beyond
+          the table: the <code>JSON.stringify</code> config diff relies on the
+          fixed key order of the constructed object (true today, fragile
+          under refactoring), and <code>_setText</code> swallows service-call
+          failures into a console warning while the panel shows "Sent" either
+          way.
+        </p>
+        <h3>src/terrain.js (156 lines) — small and correct</h3>
+        <p>
+          Web Mercator math is standard, zoom picking bounds the tile count
+          at 64, and the cache key includes the URL template so a custom tile
+          server does not collide with cached AWS tiles. Open items: the
+          fetch timeout (fixed) and eviction (ticketed).
+        </p>
+        <h3>test/run.py (247 lines) and test/index.html (142 lines)</h3>
+        <p>
+          The scenarios are genuinely end-to-end: they select aircraft by
+          clicking the ticker, switch areas and assert state survives, verify
+          the second load makes no tile requests, and drive the watch-list
+          add/remove through the fake <code>callService</code>. The harness
+          weakness is portability, not coverage: hardcoded Chrome path and a
+          bare playwright import (finding 5). A synthetic flight with
+          <code>latitude: null</code> is included, which is exactly the kind
+          of data the integration actually delivers.
+        </p>
+        <h3>README.md and configs</h3>
+        <p>
+          The README is honest in the ways that matter (not for navigation,
+          pressure error on baro altitudes, privacy section explaining what
+          the tile requests reveal). The one formula worth checking against
+          code verifies (see below). <code>hacs.json</code>,
+          <code>dprint.json</code> and the dependabot config are consistent
+          with the repo; the buildflow <code>.gitignore</code> block now
+          ignores <code>dist/</code> while <code>dist/</code> stays tracked,
+          which is intentional for a card repo (the built file is the
+          shipped artifact) but worth remembering before `git rm --cached`
+          reflexes kick in.
+        </p>
+
+        <h2 id="verified" tabindex="-1"><span class="num" aria-hidden="true">06</span>Verified claims</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Claim</th>
+                <th scope="col">Checked against</th>
+                <th scope="col">Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>README: auto exaggeration makes relief about 6% of area width</td>
+                <td>src/scene.js:234-236 arithmetic</td>
+                <td>correct: <code>round(0.12 * width / relief) / 2</code> gives a stretched relief of 6% ± rounding; ×6 at ~500 m relief and ×10 cap on flat land both reproduce</td>
+              </tr>
+              <tr>
+                <td>README: default contour picks "about 28 lines at most"</td>
+                <td>src/scene.js:385-400 (<code>CI_SET</code> search)</td>
+                <td>correct: the first interval whose relief quotient fits 28 is chosen</td>
+              </tr>
+              <tr>
+                <td>README: aircraft stop after 90 s without a fix</td>
+                <td>src/scene.js:880 (<code>stateNow</code> clamp), stale colouring at 90 s</td>
+                <td>correct</td>
+              </tr>
+              <tr>
+                <td>README: config ranges (radius 5-80 km, grid 50-1000 m, exaggeration 1-20, ticker max 20)</td>
+                <td>src/airspace-3d-card.js setConfig clamps</td>
+                <td>correct on all four</td>
+              </tr>
+              <tr>
+                <td>LADD aircraft hide the Watch button</td>
+                <td>src/scene.js:1108 regex, commit baecd88</td>
+                <td>correct: blocked/unknown/empty callsigns yield no query, no button</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="context" tabindex="-1"><span class="num" aria-hidden="true">07</span>Review conditions</h2>
+        <p>
+          The tree was dirty when the review started: the fork's own
+          uncommitted work (ATC view refinements, area-switch behaviour,
+          buildflow ignore rules). Per review policy the tree was reviewed
+          as-is and none of that work was committed, reverted or absorbed;
+          the review's own changes are additive on top of it. The Playwright
+          suite could not be executed in this environment (no playwright
+          module, no Chrome at the hardcoded path — finding 5); verification
+          of the two code fixes is a clean esbuild bundle plus grep
+          confirmation of both fix markers inside
+          <code>dist/airspace-3d-card.js</code>.
+        </p>
+
+        <h2 id="next" tabindex="-1"><span class="num" aria-hidden="true">08</span>What's next</h2>
+        <div class="migration-step">
+          <div class="migration-num" aria-hidden="true">1</div>
+          <div class="migration-content">
+            <h3>Make the harness runnable anywhere</h3>
+            <p>
+              TODO 1 unblocks the strongest asset this repo has. Everything
+              else on the list can then be asserted instead of argued.
+            </p>
+          </div>
+        </div>
+        <div class="migration-step">
+          <div class="migration-num" aria-hidden="true">2</div>
+          <div class="migration-content">
+            <h3>Close the two user-noticeable gaps</h3>
+            <p>
+              Escape-to-close on the Traffic panel (TODO 2) and the MAXA cap
+              surfacing (TODO 5) are the only open findings a user could ever
+              observe; both are small.
+            </p>
+          </div>
+        </div>
+        <div class="migration-step">
+          <div class="migration-num" aria-hidden="true">3</div>
+          <div class="migration-content">
+            <h3>Batch the rest</h3>
+            <p>
+              Cache eviction, vector pooling, the UNIT dedup and the airport
+              tile cache are one quiet maintenance session after the harness
+              is portable.
+            </p>
+          </div>
+        </div>
+
+        <footer class="footer">
+          Generated 2026-12-20 &middot; Reviewed against version 0.2.1 (fork working tree) &middot; Companion plan: docs/planning/2026-12-20_23-52-review-plan.html
+        </footer>
+      </main>
+    </div>
+
+    <!-- Progressive enhancement; safe to drop under a strict CSP, the anchor links
+         work without it. Mirrors the scrollspy state (Chromium tracks the section
+         natively via scroll-target-group) to aria-current, and makes overflowing
+         code, tables and diagrams keyboard-focusable with an accessible name. -->
+    <script>
+      (function () {
+        var nav = document.querySelector("[data-nav]");
+        if (nav) {
+          var links = Array.prototype.slice.call(
+            nav.querySelectorAll('a[href^="#"]'),
+          );
+          var setCurrent = function (link) {
+            links.forEach(function (l) {
+              var active = l === link;
+              l.classList.toggle("active", active);
+              if (active) {
+                l.setAttribute("aria-current", "true");
+              } else {
+                l.removeAttribute("aria-current");
+              }
+            });
+          };
+          if (window.CSS && CSS.supports("scroll-target-group: auto")) {
+            /* The native state settles one frame after scrollend fires, hence
+               the second frame. */
+            var sync = function () {
+              window.requestAnimationFrame(function () {
+                window.requestAnimationFrame(function () {
+                  setCurrent(nav.querySelector("a:target-current"));
+                });
+              });
+            };
+            if (document.readyState === "complete") {
+              sync();
+            } else {
+              window.addEventListener("load", sync, { once: true });
+            }
+            document.addEventListener("scrollend", sync);
+          } else if ("IntersectionObserver" in window) {
+            var targets = links
+              .map(function (link) {
+                return [
+                  document.getElementById(link.getAttribute("href").slice(1)),
+                  link,
+                ];
+              })
+              .filter(function (pair) {
+                return pair[0];
+              });
+            var update = function () {
+              var current = null;
+              var midline = window.innerHeight / 2;
+              targets.forEach(function (pair) {
+                if (pair[0].getBoundingClientRect().top <= midline) {
+                  current = pair[1];
+                }
+              });
+              setCurrent(current);
+            };
+            var observer = new IntersectionObserver(update, {
+              rootMargin: "-50% 0px -50% 0px",
+              threshold: 0,
+            });
+            targets.forEach(function (pair) {
+              observer.observe(pair[0]);
+            });
+            window.addEventListener("resize", update);
+            update();
+          }
+        }
+        var scrollers = document.querySelectorAll("pre, .table-wrap, .dep-tree");
+        var labelScrollers = function () {
+          Array.prototype.forEach.call(scrollers, function (el) {
+            var scrolls = el.scrollWidth > el.clientWidth + 1;
+            if (!scrolls || el.hasAttribute("tabindex")) {
+              return;
+            }
+            el.tabIndex = 0;
+            el.setAttribute("role", "region");
+            var named =
+              el.getAttribute("aria-label") || el.getAttribute("aria-labelledby");
+            if (!named) {
+              var kind = el.tagName === "PRE"
+                ? "Code block"
+                : el.classList.contains("dep-tree")
+                  ? "Diagram"
+                  : "Table";
+              el.setAttribute("aria-label", kind);
+            }
+          });
+        };
+        labelScrollers();
+        window.addEventListener("resize", labelScrollers);
+      })();
+    </script>
+  </body>
+</html>

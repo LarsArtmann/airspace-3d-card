@@ -2,16 +2,16 @@
 
 A Home Assistant dashboard card that shows live aircraft over a 3D vector model of the terrain around your home.
 
-![Demo: orbit view, then a selected aircraft with its data card](https://raw.githubusercontent.com/Eastyuk/airspace-3d-card/main/docs/demo.gif)
+![Demo: orbit view, then a selected aircraft with its data card](https://raw.githubusercontent.com/LarsArtmann/airspace-3d-card/main/docs/demo.gif)
 
-![Orbit view with a selected aircraft](https://raw.githubusercontent.com/Eastyuk/airspace-3d-card/main/docs/orbit.jpg)
+![Orbit view with a selected aircraft](https://raw.githubusercontent.com/LarsArtmann/airspace-3d-card/main/docs/orbit.jpg)
 
 <p>
-  <img src="https://raw.githubusercontent.com/Eastyuk/airspace-3d-card/main/docs/top.jpg" alt="Top view" height="360">
-  <img src="https://raw.githubusercontent.com/Eastyuk/airspace-3d-card/main/docs/phone.jpg" alt="Phone layout" height="360">
+  <img src="https://raw.githubusercontent.com/LarsArtmann/airspace-3d-card/main/docs/top.jpg" alt="Top view" height="360">
+  <img src="https://raw.githubusercontent.com/LarsArtmann/airspace-3d-card/main/docs/phone.jpg" alt="Phone layout" height="360">
 </p>
 
-*Pictures: demo traffic over Grenoble, France. The card draws the same view for your own location. Demo aircraft show a drawn placeholder picture; real traffic shows the aircraft photo from the data source.*
+_Pictures: demo traffic over Grenoble, France. The card draws the same view for your own location. Demo aircraft show a drawn placeholder picture; real traffic shows the aircraft photo from the data source._
 
 The card reads your home location from Home Assistant, downloads open elevation data for that area, and draws it as glowing contour lines or a wireframe grid. Aircraft from the Flightradar24 integration fly over it at true altitude.
 
@@ -81,36 +81,36 @@ type: custom:airspace-3d-card
 
 The card works best as the only card in a **Panel** view.
 
-| Option | Default | Description |
-| --- | --- | --- |
-| `entity` | `sensor.flightradar24_current_in_area` | Sensor with a `flights` attribute. |
-| `title` | `Airspace` | Heading text. |
-| `latitude`, `longitude` | Home Assistant home | Centre of the model. |
-| `radius_km` | `24` | Half-width of the terrain square (5 to 80). This is the small size of the Area switch. |
-| `radius_wide_km` | `40` | Half-width of the large size of the Area switch (5 to 80). The switch shows only when this is larger than `radius_km`. Set `0` to hide the switch. |
-| `grid_m` | `200` | Terrain grid spacing in metres (50 to 1000). |
-| `rings` | `[3, 5, 10]` | Range ring radii. |
-| `ring_unit` | `mi` | `mi`, `km` or `nm`. Also used for distances in the ticker and data card. |
-| `places` | none | List of `{name, lat, lon}` labels for orientation. |
-| `ticker` | `5` | Number of nearest aircraft in the ticker. `0` or `false` hides it. |
-| `view` | `orbit` | Start view: `orbit`, `top` or `house`. |
-| `terrain_style` | `contour` | `contour` or `grid`. |
-| `exaggeration` | auto | Vertical scale of the Auto button, 1 to 20. Auto makes relief × scale about 6 % of the area width, rounded to 0.5, from ×1 to ×10. Example: ×1.5 in the Alps, ×6 in low hills, ×10 on flat land. The bar shows three buttons: ×1, the auto value (for example ×6) and twice the auto value. Aircraft get the stretch only up to a band a little above the highest land; above it they rise at true scale, so airliners at cruise stay in view. The data card always shows true altitudes. |
-| `contour_interval_ft` | auto | Contour interval. Auto picks 10 to 2000 ft from the relief in view (highest minus lowest land), for about 28 lines at most. |
-| `contour_index_every` | auto | Every n-th contour is a bright index contour. Auto puts the bright lines on round heights (4 or 5). With your own `contour_interval_ft` the default is 4. |
-| `eye_height_ft` | `400` | Eye height above home in the From home view. |
-| `auto_rotate` | `true` | Slow rotation in Orbit view until you touch it. |
-| `height` | `70vh` | CSS height. Panel and sections views set this automatically. |
-| `home_label` | `Home` | Label on the home marker. |
-| `terrain_url` | AWS Terrain Tiles | Terrarium-encoded tile URL template with `{z}/{x}/{y}`. |
-| `terrain_zoom` | auto | Tile zoom level. |
-| `highlight` | none | List of flight numbers, callsigns or registrations to watch, for example `[BA285, N123AB]`. Case, spaces and dashes do not matter. |
-| `highlight_color` | `#ff5fd2` | Colour for watched aircraft. A hex colour or a colour name. |
-| `highlight_entity` | auto | Sensor with a `flights` attribute that lists watched flights. Auto uses the Flightradar24 integration's "Additional tracked" sensor when it exists. Set `false` to turn it off. |
-| `track_entity`, `untrack_entity` | auto | Text entities that add a flight to, and remove a flight from, the integration's watch list. Auto uses the Flightradar24 integration's "Add to track" and "Remove from track". Set `false` to hide the entry box. |
-| `airports` | `true` | Airports and navaids in the ATC view. `false` turns them off and stops the data request. |
-| `airports_url` | jsDelivr, `data` branch | URL template with `{tile}` (for example `37_-122`) for your own copy of the airport tiles. |
-| `demo` | `false` | Show demo traffic and ignore the sensor. Demo aircraft use drawn placeholder pictures. |
+| Option                           | Default                                | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| -------------------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `entity`                         | `sensor.flightradar24_current_in_area` | Sensor with a `flights` attribute.                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `title`                          | `Airspace`                             | Heading text.                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `latitude`, `longitude`          | Home Assistant home                    | Centre of the model.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `radius_km`                      | `24`                                   | Half-width of the terrain square (5 to 80). This is the small size of the Area switch.                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `radius_wide_km`                 | `40`                                   | Half-width of the large size of the Area switch (5 to 80). The switch shows only when this is larger than `radius_km`. Set `0` to hide the switch.                                                                                                                                                                                                                                                                                                                                        |
+| `grid_m`                         | `200`                                  | Terrain grid spacing in metres (50 to 1000).                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `rings`                          | `[3, 5, 10]`                           | Range ring radii.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `ring_unit`                      | `mi`                                   | `mi`, `km` or `nm`. Also used for distances in the ticker and data card.                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `places`                         | none                                   | List of `{name, lat, lon}` labels for orientation.                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `ticker`                         | `5`                                    | Number of nearest aircraft in the ticker. `0` or `false` hides it.                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `view`                           | `orbit`                                | Start view: `orbit`, `top` or `house`.                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `terrain_style`                  | `contour`                              | `contour` or `grid`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `exaggeration`                   | auto                                   | Vertical scale of the Auto button, 1 to 20. Auto makes relief × scale about 6 % of the area width, rounded to 0.5, from ×1 to ×10. Example: ×1.5 in the Alps, ×6 in low hills, ×10 on flat land. The bar shows three buttons: ×1, the auto value (for example ×6) and twice the auto value. Aircraft get the stretch only up to a band a little above the highest land; above it they rise at true scale, so airliners at cruise stay in view. The data card always shows true altitudes. |
+| `contour_interval_ft`            | auto                                   | Contour interval. Auto picks 10 to 2000 ft from the relief in view (highest minus lowest land), for about 28 lines at most.                                                                                                                                                                                                                                                                                                                                                               |
+| `contour_index_every`            | auto                                   | Every n-th contour is a bright index contour. Auto puts the bright lines on round heights (4 or 5). With your own `contour_interval_ft` the default is 4.                                                                                                                                                                                                                                                                                                                                 |
+| `eye_height_ft`                  | `400`                                  | Eye height above home in the From home view.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `auto_rotate`                    | `true`                                 | Slow rotation in Orbit view until you touch it.                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `height`                         | `70vh`                                 | CSS height. Panel and sections views set this automatically.                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `home_label`                     | `Home`                                 | Label on the home marker.                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `terrain_url`                    | AWS Terrain Tiles                      | Terrarium-encoded tile URL template with `{z}/{x}/{y}`.                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `terrain_zoom`                   | auto                                   | Tile zoom level.                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `highlight`                      | none                                   | List of flight numbers, callsigns or registrations to watch, for example `[BA285, N123AB]`. Case, spaces and dashes do not matter.                                                                                                                                                                                                                                                                                                                                                        |
+| `highlight_color`                | `#ff5fd2`                              | Colour for watched aircraft. A hex colour or a colour name.                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `highlight_entity`               | auto                                   | Sensor with a `flights` attribute that lists watched flights. Auto uses the Flightradar24 integration's "Additional tracked" sensor when it exists. Set `false` to turn it off.                                                                                                                                                                                                                                                                                                           |
+| `track_entity`, `untrack_entity` | auto                                   | Text entities that add a flight to, and remove a flight from, the integration's watch list. Auto uses the Flightradar24 integration's "Add to track" and "Remove from track". Set `false` to hide the entry box.                                                                                                                                                                                                                                                                          |
+| `airports`                       | `true`                                 | Airports and navaids in the ATC view. `false` turns them off and stops the data request.                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `airports_url`                   | jsDelivr, `data` branch                | URL template with `{tile}` (for example `37_-122`) for your own copy of the airport tiles.                                                                                                                                                                                                                                                                                                                                                                                                |
+| `demo`                           | `false`                                | Show demo traffic and ignore the sensor. Demo aircraft use drawn placeholder pictures.                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 Example with labels:
 
@@ -128,32 +128,32 @@ places:
 
 Press **Top**, then **ATC**. The card changes to a flat plan view, like a radar scope or a sectional chart. Press **ATC** again, or any other view, to go back. Your vertical scale comes back when you leave.
 
-![ATC view](https://raw.githubusercontent.com/Eastyuk/airspace-3d-card/main/docs/atc.jpg)
+![ATC view](https://raw.githubusercontent.com/LarsArtmann/airspace-3d-card/main/docs/atc.jpg)
 
 **Aircraft**
 
-| Symbol | Meaning |
-| --- | --- |
-| Triangle | Aircraft, pointing along its track. Amber for normal traffic, the watch colour for watched flights, white when selected. |
-| Dots behind | The last positions reported. |
-| Line ahead | One minute of travel at the current ground speed. |
-| Data block | Line 1: callsign. Line 2: altitude in feet and ground speed in knots. Line 3: route, from > to (IATA codes), when the data source has it. |
+| Symbol      | Meaning                                                                                                                                   |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Triangle    | Aircraft, pointing along its track. Amber for normal traffic, the watch colour for watched flights, white when selected.                  |
+| Dots behind | The last positions reported.                                                                                                              |
+| Line ahead  | One minute of travel at the current ground speed.                                                                                         |
+| Data block  | Line 1: callsign. Line 2: altitude in feet and ground speed in knots. Line 3: route, from > to (IATA codes), when the data source has it. |
 
 Aircraft on the ground show as small dim dots with no data block, unless watched or selected. Data blocks that fall under the heading fade out. Tap a triangle or a data block to open the data card. Tags, Show All / Watched and the watch list work the same as in 3D.
 
 **Map**
 
-| Symbol | Meaning |
-| --- | --- |
-| Blue airport | Airport with a control tower. `CT 124.0` is the tower frequency. |
-| Magenta airport | Airport without a tower. The number is the CTAF or UNICOM frequency. |
-| Runway lines | Runways to scale. A circle marks airports with runways up to 8,069 ft, as on a sectional chart. |
-| Small dot or ring | Airport without runway data. A filled dot has a hard surface. |
-| Name instead of ident | A private strip with no ICAO or FAA code. Its short name shows when you zoom in. |
-| Blue hexagon | VOR, VOR-DME or VORTAC, with ident and frequency. |
-| Dotted circle | NDB. |
-| Blue line | Coastline. Faint lines are the bright terrain contours. |
-| Rings, ticks, N/E/S/W | Your range rings, a tick every 10°, and the compass points. North is up. |
+| Symbol                | Meaning                                                                                         |
+| --------------------- | ----------------------------------------------------------------------------------------------- |
+| Blue airport          | Airport with a control tower. `CT 124.0` is the tower frequency.                                |
+| Magenta airport       | Airport without a tower. The number is the CTAF or UNICOM frequency.                            |
+| Runway lines          | Runways to scale. A circle marks airports with runways up to 8,069 ft, as on a sectional chart. |
+| Small dot or ring     | Airport without runway data. A filled dot has a hard surface.                                   |
+| Name instead of ident | A private strip with no ICAO or FAA code. Its short name shows when you zoom in.                |
+| Blue hexagon          | VOR, VOR-DME or VORTAC, with ident and frequency.                                               |
+| Dotted circle         | NDB.                                                                                            |
+| Blue line             | Coastline. Faint lines are the bright terrain contours.                                         |
+| Rings, ticks, N/E/S/W | Your range rings, a tick every 10°, and the compass points. North is up.                        |
 
 Small airports, frequencies and navaid frequencies show as you zoom in, so the map stays readable.
 
@@ -220,14 +220,14 @@ Terrain data comes from several open sources, which depend on the region. See th
 
 ## Troubleshooting
 
-| What you see | Cause | Action |
-| --- | --- | --- |
-| "Home location is not set in Home Assistant" | Home Assistant has no home location (or it is 0, 0). | Set it in Settings → System → General, or add `latitude` and `longitude` to the card. |
-| "... not found · demo traffic" | The sensor in `entity` does not exist. | Install the Flightradar24 integration, or set `entity` to your sensor. |
-| "Terrain download failed ... flat terrain" (red dot) | The browser could not download the terrain tiles. | Check internet access and content blockers, then reload. |
-| The terrain looks flat, but the status is normal and "home ... ft" is correct | Display scale. One hill is small in a 50 to 80 km view. | Press the third scale button, press the smaller Area button, or set a smaller `contour_interval_ft`. For a close-up use `radius_km: 10` and `grid_m: 100`. |
-| "Custom element doesn't exist: airspace-3d-card" | The browser has not loaded the card file. | Reload the browser. In the phone app: Settings → Companion app → Debugging → Reset frontend cache. |
-| The terrain is in the wrong place | `latitude` and `longitude` are swapped or have the wrong sign. | West longitudes and south latitudes are negative. |
+| What you see                                                                  | Cause                                                          | Action                                                                                                                                                     |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "Home location is not set in Home Assistant"                                  | Home Assistant has no home location (or it is 0, 0).           | Set it in Settings → System → General, or add `latitude` and `longitude` to the card.                                                                      |
+| "... not found · demo traffic"                                                | The sensor in `entity` does not exist.                         | Install the Flightradar24 integration, or set `entity` to your sensor.                                                                                     |
+| "Terrain download failed ... flat terrain" (red dot)                          | The browser could not download the terrain tiles.              | Check internet access and content blockers, then reload.                                                                                                   |
+| The terrain looks flat, but the status is normal and "home ... ft" is correct | Display scale. One hill is small in a 50 to 80 km view.        | Press the third scale button, press the smaller Area button, or set a smaller `contour_interval_ft`. For a close-up use `radius_km: 10` and `grid_m: 100`. |
+| "Custom element doesn't exist: airspace-3d-card"                              | The browser has not loaded the card file.                      | Reload the browser. In the phone app: Settings → Companion app → Debugging → Reset frontend cache.                                                         |
+| The terrain is in the wrong place                                             | `latitude` and `longitude` are swapped or have the wrong sign. | West longitudes and south latitudes are negative.                                                                                                          |
 
 ## Development
 

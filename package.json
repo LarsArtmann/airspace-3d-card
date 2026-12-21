@@ -1,6 +1,6 @@
 {
   "name": "airspace-3d-card",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Home Assistant Lovelace card: live aircraft over 3D vector terrain around your home",
   "license": "MIT",
   "private": true,
@@ -10,7 +10,7 @@
   },
   "devDependencies": {
     "esbuild": "^0.24.0",
-    "three": "0.160.0"
+    "three": "0.187.0"
   },
   "author": "Brian Eastwood"
 }

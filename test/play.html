@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Airspace 3D playground</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #111;
+      }
+    </style>
+  </head>
+  <body>
+    <script type="module" src="/dist/airspace-3d-card.js"></script>
+    <script type="module">
+      const P = new URLSearchParams(location.search);
+      const lat = +P.get("lat") || 47.27;
+      const lon = +P.get("lon") || 11.39;
+      await customElements.whenDefined("airspace-3d-card");
+      const el = document.createElement("airspace-3d-card");
+      el.setConfig({
+        title: P.get("title") || "Airspace playground",
+        height: "100vh",
+        demo: true,
+        latitude: lat,
+        longitude: lon,
+        radius_km: +P.get("r") || 24,
+        radius_wide_km: +P.get("wide") || 0,
+        grid_m: +P.get("g") || 200,
+        ring_unit: P.get("u") || "km",
+        rings: [5, 10, 20],
+        view: P.get("view") || "orbit",
+        auto_rotate: !P.has("still"),
+      });
+      document.body.appendChild(el);
+      el.hass = { config: { latitude: lat, longitude: lon }, states: {} };
+    </script>
+  </body>
+</html>
