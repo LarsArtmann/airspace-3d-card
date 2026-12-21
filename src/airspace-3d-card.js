@@ -1,10 +1,9 @@
-import { createScene, setNumberFormat, HTML, CSS } from "./scene.js";
+import { createScene, setNumberFormat, HTML, CSS, UNIT } from "./scene.js";
 const DEFAULT_AIRPORTS_URL =
   "https://cdn.jsdelivr.net/gh/Eastyuk/airspace-3d-card@data/airports/{tile}.json";
 import { loadDEM, flatDEM, DEFAULT_TERRAIN_URL } from "./terrain.js";
 
-const VERSION = "0.2.3";
-const UNIT = { mi: 1609.344, km: 1000, nm: 1852 };
+const VERSION = "0.2.4";
 const AREA_KEY = "airspace-3d-card.area";
 const NORM = (s) =>
   String(s ?? "")
@@ -37,9 +36,9 @@ class Airspace3DCard extends HTMLElement {
       longitude: c.longitude,
       radius_km: Math.min(80, Math.max(5, +c.radius_km || 24)),
       radius_wide_km:
-        c.radius_wide_km === false || c.radius_wide_km === 0
+        c.radius_wide_km === false || Number(c.radius_wide_km) === 0
           ? 0
-          : Math.min(80, Math.max(5, +c.radius_wide_km || 40)),
+          : Math.min(80, Math.max(5, Number(c.radius_wide_km) || 40)),
       grid_m: Math.min(1000, Math.max(50, +c.grid_m || 200)),
       height: c.height,
       rings: Array.isArray(c.rings) ? c.rings.map(Number).filter((x) => x > 0) : [3, 5, 10],

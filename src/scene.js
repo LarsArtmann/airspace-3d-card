@@ -43,7 +43,7 @@ const fmt = (n, d = 0) => {
     return Number(n).toFixed(d);
   }
 };
-const UNIT = { mi: 1609.344, km: 1000, nm: 1852 };
+export const UNIT = { mi: 1609.344, km: 1000, nm: 1852 };
 
 /* Drawn placeholder pictures for demo traffic. Real traffic uses the photo URL supplied by the data source. */
 const DEMO_ART = {
@@ -1256,7 +1256,7 @@ export function createScene(root, o) {
       lim = HALF * 1.5;
     for (const d of res) {
       if (!d) continue;
-      for (const [id0, name, lat, lon, _elev, type, twr, fq, rws] of d.a || []) {
+      for (const [id0, name, lat, lon, , type, twr, fq, rws] of d.a || []) {
         const internal = /^[A-Z]{2}-\d+$/.test(id0),
           id = internal ? "" : id0,
           nm = internal
@@ -1545,6 +1545,7 @@ export function createScene(root, o) {
   });
   root.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !helpEl.hidden) openHelp(false);
+    if (e.key === "Escape" && !pop.hidden) openPop(false);
   });
   canvas.addEventListener("pointerup", (e) => {
     if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
@@ -1834,7 +1835,7 @@ export function createScene(root, o) {
     }
     if (tnow - lastSub > 1000) {
       lastSub = tnow;
-      sub.textContent = `${traffic.size} aircraft${lastHl ? ` · ${lastHl} watched${focusOn ? " only shown" : ""}` : ""}${R0 ? ` · ${inner} within ${R0.t.toLowerCase()}` : ""} · home ${fmt(HOME_ELEV / FT)} ft · ${mode === "house" ? `eye +${fmt(EYE_M / FT)} ft · scroll to zoom` : atc ? "ATC plan view" : "vert ×" + fmt(EXAG, EXAG % 1 ? 1 : 0)}`;
+      sub.textContent = `${traffic.size} aircraft${traffic.size > MAXA ? ` (showing ${MAXA})` : ""}${lastHl ? ` · ${lastHl} watched${focusOn ? " only shown" : ""}` : ""}${R0 ? ` · ${inner} within ${R0.t.toLowerCase()}` : ""} · home ${fmt(HOME_ELEV / FT)} ft · ${mode === "house" ? `eye +${fmt(EYE_M / FT)} ft · scroll to zoom` : atc ? "ATC plan view" : "vert ×" + fmt(EXAG, EXAG % 1 ? 1 : 0)}`;
     }
     if (tnow - lastCard > 1000) {
       lastCard = tnow;
