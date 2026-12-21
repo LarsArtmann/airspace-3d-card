@@ -3,7 +3,7 @@ const DEFAULT_AIRPORTS_URL =
   "https://cdn.jsdelivr.net/gh/Eastyuk/airspace-3d-card@data/airports/{tile}.json";
 import { loadDEM, flatDEM, DEFAULT_TERRAIN_URL } from "./terrain.js";
 
-const VERSION = "0.2.2";
+const VERSION = "0.2.3";
 const UNIT = { mi: 1609.344, km: 1000, nm: 1852 };
 const AREA_KEY = "airspace-3d-card.area";
 const NORM = (s) =>
@@ -306,13 +306,11 @@ class Airspace3DCard extends HTMLElement {
     }
     if (gen !== this._gen) return;
     const UM = UNIT[c.ring_unit];
-    const rings = c.rings
-      .slice(0, 6)
-      .map((r, k) => ({
-        r: r * UM,
-        t: `${r} ${c.ring_unit.toUpperCase()}`,
-        ...RING_STYLE[Math.min(k, 2)],
-      }));
+    const rings = c.rings.slice(0, 6).map((r, k) => ({
+      r: r * UM,
+      t: `${r} ${c.ring_unit.toUpperCase()}`,
+      ...RING_STYLE[Math.min(k, 2)],
+    }));
     try {
       setNumberFormat(this._hass?.locale);
       this._sc = createScene(this._wrap, {
